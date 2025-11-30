@@ -7,9 +7,15 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const API_KEY = process.env.SPOON_KEY || 'ebbeb0276e154ffab276d28ae8ff07bb';
+const API_KEY = process.env.SPOON_KEY;
 
-console.log('✅ API Key loaded:', API_KEY.substring(0, 8) + '...');
+if (!API_KEY) {
+  console.error('❌ ERROR: SPOON_KEY not found in environment variables');
+  console.error('Please set SPOON_KEY in your environment or .env file');
+  process.exit(1);
+}
+
+console.log('✅ Server starting on port:', PORT);
 
 // Middleware
 app.use(cors());
@@ -35,13 +41,12 @@ app.get('/api/random', async (req, res) => {
       }
     );
     
-    console.log('Random recipes fetched:', response.data.recipes?.length || 0);
     res.json(response.data);
   } catch (error) {
     console.error('Error fetching random recipes:', error.message);
     res.status(500).json({ 
       error: 'Error fetching recipes',
-      details: error.message 
+      details: process.env.NODE_ENV === 'production' ? 'Internal server error' : error.message 
     });
   }
 });
@@ -66,13 +71,12 @@ app.get('/api/search', async (req, res) => {
       }
     );
     
-    console.log('Search results:', response.data.results?.length || 0);
     res.json({ results: response.data.results });
   } catch (error) {
     console.error('Error searching recipes:', error.message);
     res.status(500).json({ 
       error: 'Error searching recipes',
-      details: error.message 
+      details: process.env.NODE_ENV === 'production' ? 'Internal server error' : error.message 
     });
   }
 });
